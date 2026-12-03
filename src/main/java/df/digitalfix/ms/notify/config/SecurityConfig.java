@@ -18,6 +18,7 @@ public class SecurityConfig {
                 // Entrega de mensajes de las colas: solo la llama ms-admin-queues por la red interna
                 // digitalfix-net (el puerto 8083 no se publica y el BFF no enruta /internal/**).
                 .requestMatchers("/internal/v1/notificaciones/**").permitAll()
+                .requestMatchers("/api/v1/public/notificaciones/**").permitAll()
                 .anyRequest().authenticated()
             );
         return http.build();
