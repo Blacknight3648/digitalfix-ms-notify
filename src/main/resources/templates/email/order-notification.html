@@ -4,36 +4,74 @@
     <meta charset="UTF-8">
     <title>Notificación de Orden de Trabajo — DigitalFix</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333333; }
-        .email-container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        .email-header { background-color: #0d6efd; background: linear-gradient(135deg, #0d6efd, #0b5ed7); color: #ffffff; padding: 24px; text-align: center; }
-        .email-header h2 { margin: 0; font-size: 22px; font-weight: 600; }
-        .email-body { padding: 30px; font-size: 15px; line-height: 1.6; }
-        .order-card { background-color: #f8f9fa; border-left: 4px solid #0d6efd; padding: 16px; margin: 20px 0; border-radius: 4px; }
-        .email-footer { background-color: #f1f3f5; padding: 16px; text-align: center; font-size: 12px; color: #6c757d; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .email-container { max-width: 620px; margin: 0 auto; background-color: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); border: 1px solid #cbd5e1; }
+        .email-header { background: #0f172a; color: #ffffff; padding: 24px 28px; text-align: center; border-bottom: 3px solid #334155; }
+        .email-header h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+        .email-header p { margin: 6px 0 0; font-size: 13px; color: #cbd5e1; }
+        .email-body { padding: 28px; font-size: 15px; line-height: 1.6; }
+        .order-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #1e293b; padding: 16px 18px; margin: 18px 0; border-radius: 6px; }
+        .detail-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .detail-table td { padding: 6px 0; vertical-align: top; }
+        .detail-label { color: #475569; width: 165px; font-weight: 600; }
+        .detail-value { color: #0f172a; font-weight: 600; }
+        .status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background-color: #e2e8f0; color: #0f172a; font-size: 12px; font-weight: 700; }
+        .cta-wrap { text-align: center; margin: 24px 0 18px; }
+        .cta-btn { display: inline-block; background-color: #1e293b; color: #ffffff !important; text-decoration: none; padding: 12px 26px; border-radius: 6px; font-weight: 600; font-size: 14px; }
+        .portal-callout { background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 16px 18px; margin-top: 22px; font-size: 13px; color: #334155; }
+        .portal-callout strong { display: block; margin-bottom: 4px; font-size: 14px; color: #0f172a; }
+        .portal-link { color: #1e293b; font-weight: 700; text-decoration: underline; }
+        .email-footer { background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 16px; text-align: center; font-size: 12px; color: #64748b; }
     </style>
 </head>
 <body>
     <div class="email-container">
         <div class="email-header">
             <h2>DigitalFix — Servicio Técnico</h2>
+            <p>Actualización de tu Orden de Trabajo</p>
         </div>
         <div class="email-body">
-            <p>Hola, <strong th:text="${clientName != null ? clientName : 'Cliente'}">Cliente</strong>,</p>
-            <p>Te informamos sobre la actualización en tu orden de trabajo:</p>
+            <p style="margin-top:0;">Hola, <strong th:text="${clientName != null ? clientName : 'Cliente'}">Cliente</strong>,</p>
+            <p>Te informamos el estado actualizado de tu solicitud de atención técnica:</p>
 
             <div class="order-card">
-                Orden de Trabajo N°: <strong th:text="${workOrderId != null ? '#' + workOrderId : 'N/A'}">#1001</strong><br />
-                Estado: <strong th:text="${status != null ? status : 'ASIGNADA'}">ASIGNADA</strong>
+                <table class="detail-table">
+                    <tr>
+                        <td class="detail-label">Orden de Trabajo:</td>
+                        <td class="detail-value" th:text="${workOrderId != null ? '#' + workOrderId : 'N/A'}">#102</td>
+                    </tr>
+                    <tr>
+                        <td class="detail-label">Estado actual:</td>
+                        <td><span class="status-badge" th:text="${status != null ? status : 'CREADA'}">CREADA</span></td>
+                    </tr>
+                    <tr>
+                        <td class="detail-label">Equipo / Técnico:</td>
+                        <td class="detail-value" th:text="${technicianName != null ? technicianName : 'Por asignar'}">Por asignar</td>
+                    </tr>
+                    <tr>
+                        <td class="detail-label">Dirección de atención:</td>
+                        <td style="color:#334155;" th:text="${serviceAddress != null ? serviceAddress : 'Por confirmar'}">Por confirmar</td>
+                    </tr>
+                </table>
             </div>
 
-            <p>Técnico Asignado: <strong th:text="${technicianName != null ? technicianName : 'Por asignar'}">Por asignar</strong></p>
-            <p>Dirección de Atención: <span th:text="${serviceAddress != null ? serviceAddress : 'Por confirmar'}">Por confirmar</span></p>
+            <div class="cta-wrap" th:if="${trackingUrl != null}">
+                <a class="cta-btn" th:href="${trackingUrl}" target="_blank" rel="noopener">
+                    Seguir mi orden en tiempo real
+                </a>
+            </div>
 
-            <p>Puedes realizar el seguimiento continuo de tu atención desde nuestro portal web.</p>
+            <div class="portal-callout">
+                <strong>¿Quieres centralizar todos tus pedidos e historial?</strong>
+                Regístrate o inicia sesión en nuestro Portal Web para revisar la trazabilidad completa de tus solicitudes,
+                presupuestos e historial de atenciones en terreno.
+                <div style="margin-top:8px;" th:if="${portalUrl != null}">
+                    <a class="portal-link" th:href="${portalUrl}" target="_blank" rel="noopener">Ir al Portal Cliente DigitalFix →</a>
+                </div>
+            </div>
         </div>
         <div class="email-footer">
-            <p>Este es un correo automático generado por la plataforma DigitalFix. Por favor no responder.</p>
+            <p style="margin:0;">Este es un correo automático generado por la plataforma DigitalFix. Por favor no responder.</p>
         </div>
     </div>
 </body>
