@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comprobante de Compra — DigitalFix</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fb; margin: 0; padding: 24px; color: #0f172a; }
+        .card { max-width: 640px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+        .header { background-color: #005187; color: #ffffff; padding: 20px 28px; }
+        .header-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: #bae6fd; text-transform: uppercase; }
+        .header h1 { margin: 4px 0 2px; font-size: 20px; font-weight: 700; }
+        .header p { margin: 0; font-size: 12px; color: #e0f2fe; }
+        .body { padding: 24px 28px; }
+        .client-box { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #334155; line-height: 1.6; margin-bottom: 18px; }
+        .items-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px; }
+        .items-table th { text-align: left; padding: 8px 6px; border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 11px; text-transform: uppercase; }
+        .items-table td { padding: 10px 6px; border-bottom: 1px solid #e2e8f0; color: #0f172a; }
+        .items-table .right { text-align: right; }
+        .items-table .mono { font-family: monospace; color: #64748b; font-size: 11px; }
+        .totals { width: 240px; margin-left: auto; font-size: 13px; color: #334155; }
+        .totals-row { display: flex; justify-content: space-between; padding: 4px 0; }
+        .totals-grand { border-top: 1px solid #cbd5e1; margin-top: 6px; padding-top: 8px; font-size: 16px; font-weight: 700; color: #005187; }
+        .notes { margin-top: 16px; font-size: 12px; color: #475569; background: #f8fafc; padding: 10px 12px; border-radius: 6px; }
+        .footer { background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 28px; text-align: center; font-size: 11px; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="header-kicker">COMPROBANTE DE COMPRA · DIGITALFIX</div>
+            <h1 th:text="'Factura ' + (${invoiceNumber != null ? invoiceNumber : 'F-000001'})">Factura F-000001</h1>
+            <p>
+                Orden de Compra: <strong th:text="${orderId != null ? orderId : 'OC-2026-0001'}">OC-2026-0001</strong>
+                <span th:if="${orderDate != null}" th:text="' · Fecha: ' + ${orderDate}"></span>
+            </p>
+        </div>
+
+        <div class="body">
+            <div class="client-box">
+                <div><strong>Cliente:</strong> <span th:text="${clientName != null ? clientName : 'Cliente DigitalFix'}">Cliente</span> <span th:if="${clientRut != null}" th:text="'(' + ${clientRut} + ')'"></span></div>
+                <div><strong>Correo:</strong> <span th:text="${clientEmail != null ? clientEmail : ''}"></span> · <strong>Tel:</strong> <span th:text="${clientPhone != null ? clientPhone : '-'}"></span></div>
+                <div><strong>Dirección de atención:</strong> <span th:text="${serviceAddress != null ? serviceAddress : 'Por confirmar'}"></span></div>
+            </div>
+
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th class="right">Cant.</th>
+                        <th class="right">Unitario</th>
+                        <th class="right">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="line : ${lines}">
+                        <td class="mono" th:text="${line.code}">SRV-0001</td>
+                        <td th:text="${line.name}">Servicio eléctrico</td>
+                        <td class="right" th:text="${line.quantity}">1</td>
+                        <td class="right" th:text="${line.unitPriceFormatted}">$20.000</td>
+                        <td class="right" th:text="${line.subtotalFormatted}">$20.000</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table style="width:100%; border-collapse:collapse; font-size:13px; color:#334155;">
+                <tr>
+                    <td style="text-align:right; padding:3px 0;">Neto:</td>
+                    <td style="text-align:right; width:120px; font-weight:600;" th:text="${subtotalFormatted != null ? subtotalFormatted : '$0'}">$20.000</td>
+                </tr>
+                <tr>
+                    <td style="text-align:right; padding:3px 0;">IVA (19%):</td>
+                    <td style="text-align:right; width:120px; font-weight:600;" th:text="${ivaFormatted != null ? ivaFormatted : '$0'}">$3.800</td>
+                </tr>
+                <tr>
+                    <td style="text-align:right; padding:8px 0 0; border-top:1px solid #cbd5e1; font-size:16px; font-weight:700; color:#005187;">Total:</td>
+                    <td style="text-align:right; width:120px; padding:8px 0 0; border-top:1px solid #cbd5e1; font-size:16px; font-weight:700; color:#005187;" th:text="${totalFormatted != null ? totalFormatted : '$0'}">$23.800</td>
+                </tr>
+            </table>
+
+            <div class="notes" th:if="${notes != null and !#strings.isEmpty(notes)}">
+                <strong>Observaciones:</strong> <span th:text="${notes}"></span>
+            </div>
+        </div>
+
+        <div class="footer">
+            DigitalFix SpA · Comprobante generado automáticamente. Puedes responder o contactarnos ante cualquier duda sobre tu visita.
+        </div>
+    </div>
+</body>
+</html>
+
